@@ -1,0 +1,49 @@
+
+name: Flowershop Website CI
+
+on:
+  pull_request:
+    branches:
+      - develop
+
+  push:
+    branches:
+      - develop
+
+permissions:
+  contents: read
+
+jobs:
+  html-check:
+    name: HTML Website Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check index.html
+        run: test -f index.html
+
+      - name: Validate HTML structure
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+
+          const checks = [
+            /<!doctype\s+html/i,
+            /<html\b/i,
+            /<head\b/i,
+            /<body\b/i,
+            /<\/body\s*>/i,
+            /<\/html\s*>/i
+          ];
+
+          if (!checks.every(check => check.test(html))) {
+            console.error('HTML validation failed!');
+            process.exit(1);
+          }
+
+          console.log('HTML validation successful!');
+          NODE
